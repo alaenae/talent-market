@@ -1,0 +1,412 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>달란트 시장 현황</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap">
+<style>
+/* Layout: pink desk, one white planner sheet; script title, pastel-labelled ledger in two columns */
+:root{
+  --desk:#fde4e8; --paper:#ffffff; --ink:#2b2326; --muted:#8a7d82; --line:#e4dcdf;
+  --c-name:#dff2f4; --c-have:#d9f1df; --c-add:#fbf4c6; --c-use:#f8d9cb; --c-left:#f8d2d8;
+  --accent:#e0607a; --danger:#c2410c;
+  --f-script:"Pacifico","Brush Script MT",cursive;
+  --f-label:"Gowun Batang","Noto Serif KR",serif;
+  --f-body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--desk);color:var(--ink);font-family:var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px}
+.sheet{max-width:1320px;margin:0 auto;background:var(--paper);box-shadow:10px 12px 0 rgba(120,70,85,.10),0 2px 18px rgba(120,70,85,.12);padding:clamp(18px,3vw,44px) clamp(14px,3vw,48px)}
+h1{font-family:var(--f-script);font-weight:400;font-size:clamp(40px,6vw,76px);text-align:center;margin:0;line-height:1.2;color:var(--ink)}
+.sub{text-align:center;font-family:var(--f-label);color:var(--muted);letter-spacing:.2em;font-size:14px;margin:4px 0 22px}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools input{font:inherit;font-size:15px;border:1px solid var(--line);padding:8px 12px;min-width:0;flex:1 1 180px;max-width:280px;background:#fff;color:var(--ink)}
+.tools .sp{flex:1}
+.tools .st{font-size:13px;color:var(--muted)}
+.phase{font-size:13px;padding:4px 10px;background:var(--c-add);border:1px solid #efe3a4}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;font-size:14px}
+button:hover{background:#fbf3f5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#btnReset{color:var(--danger);border-color:#f0d3c8}
+#btnStart{background:var(--c-have);border-color:#b9dfc3}
+
+/* ledger */
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.tw{min-width:0;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-family:var(--f-label);font-weight:400;font-size:13px;letter-spacing:.1em;padding:8px 6px;border:1px solid #fff;color:#4a3f43}
+th:nth-child(1){background:var(--c-name)} th:nth-child(2){background:var(--c-have)} th:nth-child(3){background:var(--c-use)} th:nth-child(4){background:var(--c-left)} th:nth-child(5){background:var(--c-add)}
+td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;font-size:clamp(15px,1.45vw,19px)}
+td:first-child{text-align:left;border-right:1px solid var(--line);white-space:nowrap}
+td+td{border-right:1px solid var(--line)}
+td:nth-child(4){font-weight:700;color:var(--accent);font-size:clamp(17px,1.7vw,22px)}
+td:last-child{border-right:0}
+td.z{color:#c9bfc3}
+td.rb{white-space:nowrap;text-align:center;padding:4px 6px}
+td.rb .rbtn{padding:4px 10px;font-size:14px;margin:0 2px}
+td.rb .rbtn.add{background:var(--c-add);border-color:#efe3a4}
+td.rb .rbtn.use{background:var(--c-use);border-color:#efc3b0}
+tr.row{cursor:pointer;transition:background .2s}
+tr.row:hover{background:#fdf5f7}
+tr.flash-add{animation:fa 1.6s ease} tr.flash-use{animation:fu 1.6s ease}
+@keyframes fa{0%,40%{background:var(--c-add)}100%{background:transparent}}
+@keyframes fu{0%,40%{background:var(--c-use)}100%{background:transparent}}
+.empty{padding:40px 10px;text-align:center;color:var(--muted);grid-column:1/-1}
+
+/* recent log */
+.log{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.log .lt{font-family:var(--f-label);font-size:13px;letter-spacing:.1em;color:var(--muted);margin-right:4px}
+.chip{font-size:14px;padding:4px 10px;border:1px solid var(--line);white-space:nowrap}
+.chip.add{background:var(--c-add)} .chip.use{background:var(--c-use)}
+.undo{font-size:13px;padding:4px 10px}
+
+/* dialog */
+.scrim{position:fixed;inset:0;background:rgba(60,30,40,.35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.dlg{background:#fff;width:min(440px,100%);padding:24px;box-shadow:8px 10px 0 rgba(120,70,85,.15)}
+.dlg h2{font-family:var(--f-label);margin:0 0 4px;font-size:26px}
+.dlg .now{color:var(--muted);font-size:15px;margin-bottom:14px;font-variant-numeric:tabular-nums;line-height:1.6}
+.dlg .now b{color:var(--accent);font-size:20px}
+.dlg label{font-family:var(--f-label);font-size:13px;letter-spacing:.08em;color:var(--muted);display:block;margin-bottom:6px}
+.dlg input{width:100%;font:inherit;font-size:30px;padding:8px 12px;border:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff}
+.dlg input.txt{font-size:18px;text-align:left;margin-bottom:10px}
+.dlg select{width:100%;font:inherit;font-size:20px;padding:8px 10px;border:1px solid var(--line);background:#fff;color:var(--ink);margin-bottom:14px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.quick button{padding:6px 12px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts button{font-size:18px;padding:12px}
+.acts .add{background:var(--c-add);border-color:#efe3a4}
+.acts .use{background:var(--c-use);border-color:#efc3b0}
+.acts .save{background:var(--c-have)}
+.acts .delb{background:#fff;color:var(--danger);border-color:var(--danger)}
+.acts .one{grid-column:1/-1}
+.err{color:var(--danger);font-size:14px;min-height:20px;margin-top:8px}
+.foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.foot button{border:0;color:var(--muted);padding:6px 0;background:none}
+.foot .del{color:var(--danger)}
+
+@media (max-width:860px){.ledger{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){tr.flash-add,tr.flash-use{animation:none}}
+</style>
+
+<div class="sheet">
+  <h1>Talent Market</h1>
+  <div class="sub" id="sub">달란트 시장 · 실시간 현황</div>
+
+  <div class="tools">
+    <input id="q" type="search" placeholder="이름 찾기" aria-label="이름 찾기">
+    <span class="phase" id="phase" hidden>준비 중 · 보유 달란트 넣는 중</span>
+    <span class="st" id="status">불러오는 중…</span>
+    <span class="sp"></span>
+    <button id="btnStart" type="button" hidden>달란트 시장 시작</button>
+    <button id="btnNew" type="button">＋ 사람 추가</button>
+    <button id="btnDel" type="button">－ 사람 제거</button>
+    <button id="btnReset" type="button">리셋</button>
+    <button id="btnFull" type="button">전체 화면</button>
+  </div>
+
+  <div class="ledger" id="ledger">
+    <div class="empty">명단을 불러오는 중입니다. 잠시 뒤에도 비어 있으면 「＋ 사람 추가」로 이름을 넣어 주세요.</div>
+  </div>
+
+  <div class="log" id="log"><span class="lt">최근 기록</span><span class="chip" style="border-style:dashed;color:var(--muted)">이름을 누르면 추가·사용할 수 있어요</span></div>
+</div>
+
+<div class="scrim" id="scrim" hidden>
+  <form class="dlg" id="dlg" autocomplete="off">
+    <h2 id="dName"></h2>
+    <div class="now" id="dNow"></div>
+    <div id="pickWrap" hidden>
+      <label for="dPick">누구를 제거할까요?</label>
+      <select id="dPick"></select>
+    </div>
+    <div id="nameWrap" hidden>
+      <label for="dNameIn">이름</label>
+      <input class="txt" id="dNameIn" type="text" maxlength="20">
+      <label for="dStart">원래 보유 달란트</label>
+      <input id="dStart" type="number" inputmode="numeric" min="0" step="1">
+      <div style="height:14px"></div>
+    </div>
+    <div id="amtWrap">
+      <label for="dAmt">달란트</label>
+      <input id="dAmt" type="number" inputmode="numeric" min="1" step="1" placeholder="0">
+      <div class="quick" id="quick"></div>
+    </div>
+    <div class="acts" id="acts"></div>
+    <div class="err" id="dErr" role="alert"></div>
+    <div class="foot"><button type="button" id="dEdit">이름·원래 보유 고치기</button><button type="button" id="dReset">원상복귀</button><button type="button" id="dClose">닫기 (Esc)</button></div>
+  </form>
+</div>
+
+<script>
+/* 이 컴퓨터 브라우저에 저장하는 저장소 (깃허브용). claude 저장소와 같은 모양으로 동작 */
+function makeLocalDB(){
+  const KEY='talent-market-local-v1';
+  const NAMES=["김웅희","김지윤","김지향","김혁","김현진","박소영","박태현","서주영","서주희","신동빈","신동휘","양하연","유혜인","이유현","이주배","이혜선","임현서","임현준","한유진","홍수진","이현","김재덕","양준","여건후","여제후","우수민","장하은","장주혁","강은명","남효린","유현빈","김유겸"];
+  const seed=()=>{const people={};NAMES.forEach((n,i)=>{people['p'+String(i+1).padStart(2,'0')]={name:n,start:0,added:0,used:0}});
+    return {people,log:{},meta:{state:{phase:'prep'}}}};
+  let ok=true,S=null;
+  const load=()=>{try{const raw=localStorage.getItem(KEY);S=raw?JSON.parse(raw):null}catch(e){ok=false;S=null}
+    if(!S||typeof S!=='object'||!S.people){S=seed();save()}S.log=S.log||{};S.meta=S.meta||{state:{phase:'prep'}}};
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=false}};
+  const subs=new Set();
+  const notify=()=>{subs.forEach(f=>{try{f()}catch(e){}})};
+  const commit=()=>{save();setTimeout(notify,0)};
+  const snapDoc=(id,d)=>({id,exists:!!d,data:()=>d?JSON.parse(JSON.stringify(d)):undefined});
+  const col=n=>(S[n]=S[n]||{});
+  function query(name,filters=[],order=null,lim=0){
+    const run=()=>{let rows=Object.entries(col(name)).map(([id,d])=>snapDoc(id,d));
+      filters.forEach(([f,v])=>{rows=rows.filter(r=>r.data()[f]===v)});
+      if(order){const[f,dir]=order;rows.sort((a,b)=>{const x=a.data()[f],y=b.data()[f];return (x>y?1:x<y?-1:0)*(dir==='desc'?-1:1)})}
+      if(lim)rows=rows.slice(0,lim);return rows};
+    return {
+      where:(f,op,v)=>query(name,[...filters,[f,v]],order,lim),
+      orderBy:(f,dir)=>query(name,filters,[f,dir||'asc'],lim),
+      limit:n=>query(name,filters,order,n),
+      get:async()=>({docs:run()}),
+      add:async o=>{const id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);col(name)[id]={...o};commit();return {id}},
+      onSnapshot(fn){let prev=new Map();
+        const fire=()=>{const docs=run(),changes=[];const now=new Map(docs.map(d=>[d.id,JSON.stringify(d.data())]));
+          docs.forEach(d=>{if(!prev.has(d.id))changes.push({type:'added',doc:d});else if(prev.get(d.id)!==now.get(d.id))changes.push({type:'modified',doc:d})});
+          prev.forEach((v,id)=>{if(!now.has(id))changes.push({type:'removed',doc:snapDoc(id,null)})});
+          prev=now;fn({docs,metadata:{fromCache:false},docChanges:()=>changes})};
+        subs.add(fire);setTimeout(fire,0);return ()=>subs.delete(fire)}
+    };
+  }
+  function doc(path){const [name,id]=path.split('/');
+    return {
+      get:async()=>snapDoc(id,col(name)[id]),
+      set:async o=>{col(name)[id]={...o};commit()},
+      update:async o=>{if(!col(name)[id])throw new Error('없는 항목이에요');Object.assign(col(name)[id],o);commit()},
+      delete:async()=>{delete col(name)[id];commit()},
+      onSnapshot(fn){const fire=()=>fn(snapDoc(id,col(name)[id]));subs.add(fire);setTimeout(fire,0);return ()=>subs.delete(fire)}
+    }}
+  load();
+  window.addEventListener('storage',e=>{if(e.key===KEY){load();notify()}});
+  return {doc,collection:n=>query(n),get saved(){return ok}};
+}
+
+(()=>{
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n||0).toLocaleString('ko-KR');
+let db=null, people=new Map(), logs=[], cur=null, mode='tx', busy=false, phase='market';
+let ranks=null; // id -> position, fixed until the page is refreshed (or the market starts)
+const left=p=>(p.start||0)+(p.added||0)-(p.used||0);
+const byStart=(a,b)=>(b.start||0)-(a.start||0)||String(a.name).localeCompare(String(b.name),'ko');
+
+function setStatus(t){$('status').textContent=t}
+function computeRanks(){ranks=new Map([...people.values()].sort(byStart).map((p,i)=>[p.id,i]))}
+
+function applyPhase(){
+  const prep=phase==='prep';
+  $('phase').hidden=!prep;$('btnStart').hidden=!prep;
+  $('sub').textContent=prep?'달란트 시장 · 보유 달란트 준비':'달란트 시장 · 실시간 현황';
+}
+
+function render(){
+  const q=$('q').value.trim().replace(/\s/g,'');
+  const rk=p=>ranks&&ranks.has(p.id)?ranks.get(p.id):1e9;
+  const list=[...people.values()].sort((a,b)=>rk(a)-rk(b)||byStart(a,b))
+    .filter(p=>!q||String(p.name).replace(/\s/g,'').includes(q));
+  const led=$('ledger');led.textContent='';
+  if(!list.length){const d=document.createElement('div');d.className='empty';
+    d.textContent=people.size?'찾는 이름이 없어요.':'아직 명단이 없어요. 「＋ 사람 추가」로 이름을 넣어 주세요.';led.append(d);return}
+  const half=Math.ceil(list.length/2);
+  [list.slice(0,half),list.slice(half)].forEach(part=>{
+    if(!part.length)return;
+    const w=document.createElement('div');w.className='tw';
+    const t=document.createElement('table');
+    t.innerHTML='<thead><tr><th>이름</th><th>보유</th><th>사용</th><th>잔액</th><th>달란트</th></tr></thead>';
+    const tb=document.createElement('tbody');
+    for(const p of part){
+      const tr=document.createElement('tr');tr.className='row';tr.tabIndex=0;tr.dataset.id=p.id;
+      [p.name,fmt((p.start||0)+(p.added||0)),fmt(p.used),fmt(left(p))].forEach((v,i)=>{
+        const td=document.createElement('td');td.textContent=v;if(i===2&&!p.used)td.className='z';tr.append(td)});
+      const ta=document.createElement('td');ta.className='rb';
+      const btns=phase==='prep'?[['add','＋ 추가']]:[['add','＋ 추가'],['use','− 사용']];
+      btns.forEach(([k,txt])=>{const b=document.createElement('button');b.type='button';b.className='rbtn '+k;b.textContent=txt;
+        b.onclick=e=>{e.stopPropagation();openTx(p.id,k)};ta.append(b)});
+      tr.append(ta);
+      tr.onclick=()=>openTx(p.id);
+      tr.onkeydown=e=>{if(e.target===tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openTx(p.id)}};
+      tb.append(tr);
+    }
+    t.append(tb);w.append(t);led.append(w);
+  });
+}
+
+function flash(id,kind){
+  const tr=document.querySelector(`tr.row[data-id="${CSS.escape(id)}"]`);
+  if(!tr)return;tr.classList.remove('flash-add','flash-use');void tr.offsetWidth;tr.classList.add('flash-'+kind);
+}
+
+function renderLog(){
+  const el=$('log');el.textContent='';
+  const lt=document.createElement('span');lt.className='lt';lt.textContent='최근 기록';el.append(lt);
+  if(!logs.length){const c=document.createElement('span');c.className='chip';c.style.borderStyle='dashed';c.style.color='var(--muted)';
+    c.textContent='이름을 누르면 추가·사용할 수 있어요';el.append(c);return}
+  logs.forEach(l=>{
+    const c=document.createElement('span');c.className='chip '+(l.kind==='add'?'add':'use');
+    const tm=new Date(l.t);const hh=String(tm.getHours()).padStart(2,'0')+':'+String(tm.getMinutes()).padStart(2,'0');
+    c.textContent=`${hh} ${l.name} ${l.kind==='add'?'추가 +':'사용 −'}${fmt(l.amount)}`;el.append(c);
+    const u=document.createElement('button');u.type='button';u.className='undo';u.textContent='×';u.title='이 기록 취소';
+    u.setAttribute('aria-label',l.name+' 기록 취소');u.onclick=()=>undo(l);el.append(u);
+  });
+}
+
+/* dialog */
+function show(parts){
+  $('pickWrap').hidden=!parts.pick;$('nameWrap').hidden=!parts.name;$('amtWrap').hidden=!parts.amt;
+  $('dEdit').hidden=!parts.edit;$('dReset').hidden=!parts.reset;$('dErr').textContent='';
+  $('dReset').classList.remove('del');resetConfirm=false;
+  $('acts').innerHTML=parts.acts;$('scrim').hidden=false;
+  setTimeout(()=>{const f=parts.focus&&$(parts.focus);(f||$('acts').querySelector('button'))?.focus()},30);
+}
+function openTx(id,only){
+  const p=people.get(id);if(!p)return;cur=id;mode='tx';
+  if(phase==='prep')only='add';
+  $('dName').textContent=p.name+(only==='add'?' · 달란트 추가':only==='use'?' · 달란트 사용':'');
+  $('dNow').textContent='';const b=document.createElement('b');b.textContent=fmt(left(p));
+  $('dNow').append('지금 잔액 ',b);
+  if(phase==='prep')$('dNow').append(document.createElement('br'),'준비 중이라 추가한 달란트는 원래 보유 달란트에 더해져요.');
+  $('dAmt').value='';
+  $('dReset').textContent=`원상복귀 (사용 ${fmt(p.used)}·추가 ${fmt(p.added)} 취소)`;
+  show({amt:true,edit:!only,reset:!only&&!!(p.used||p.added),focus:'dAmt',
+    acts:only==='add'?'<button type="submit" class="add one" data-k="add">＋ 추가하기</button>'
+      :only==='use'?'<button type="submit" class="use one" data-k="use">− 사용하기</button>'
+      :'<button type="submit" class="add" data-k="add">＋ 추가</button><button type="submit" class="use" data-k="use">− 사용</button>'});
+}
+function openEdit(id){
+  const p=id?people.get(id):null;cur=id||null;mode=id?'edit':'new';
+  $('dName').textContent=p?p.name+' 고치기':'사람 추가';
+  $('dNow').textContent=p?'원래 보유 달란트를 바꾸면 새로고침할 때 순서에 반영돼요.':'원래 보유 달란트를 넣으면 명단에 바로 보여요.';
+  $('dNameIn').value=p?p.name:'';$('dStart').value=p?p.start||0:'';
+  show({name:true,focus:'dNameIn',acts:'<button type="submit" class="save one" data-k="save">저장</button>'});
+}
+function openPick(){
+  if(!people.size)return;cur=null;mode='pick';
+  $('dName').textContent='사람 제거';
+  $('dNow').textContent='제거하면 표에서 사라지고 그 사람의 기록도 함께 지워져요.';
+  const s=$('dPick');s.textContent='';
+  [...people.values()].sort(byStart).forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=`${p.name} (잔액 ${fmt(left(p))})`;s.append(o)});
+  show({pick:true,focus:'dPick',acts:'<button type="submit" class="delb one" data-k="del">－ 제거하기</button>'});
+}
+function openResetAll(){
+  cur=null;mode='resetall';
+  $('dName').textContent='전부 리셋';
+  $('dNow').textContent=`모든 사람(${people.size}명)의 보유·사용·잔액이 0이 되고 최근 기록도 지워져요. 되돌릴 수 없어요. 리셋하면 준비 단계가 되어, 「＋ 추가」로 넣는 달란트가 원래 보유 달란트가 돼요.`;
+  show({acts:'<button type="submit" class="delb one" data-k="resetall">전부 0으로 리셋</button>'});
+}
+function close(){$('scrim').hidden=true;cur=null}
+let resetConfirm=false;
+$('dReset').onclick=async()=>{
+  if(!db||!cur||busy)return;
+  if(!resetConfirm){resetConfirm=true;$('dReset').textContent='한 번 더 누르면 처음 상태로 돌아가요';$('dReset').classList.add('del');return}
+  const id=cur;busy=true;
+  try{
+    await db.doc('people/'+id).update({used:0,added:0});
+    const ls=await db.collection('log').where('pid','==',id).get();
+    for(const d of ls.docs){await db.doc('log/'+d.id).delete()}
+    close();
+  }catch(e){$('dErr').textContent='되돌리지 못했어요: '+(e.message||e.code)}
+  busy=false;
+};
+$('dEdit').onclick=()=>{if(mode==='tx'&&cur)openEdit(cur)};
+$('dClose').onclick=close;
+$('scrim').addEventListener('mousedown',e=>{if(e.target===$('scrim'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scrim').hidden)close()});
+[1,5,10,20,50,100].forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent='+'+n;
+  b.onclick=()=>{$('dAmt').value=(parseInt($('dAmt').value)||0)+n;$('dAmt').focus()};$('quick').append(b)});
+
+$('dlg').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  const k=e.submitter?.dataset.k||(mode==='tx'?'add':mode==='pick'?'del':mode==='resetall'?'':'save');
+  if(!k)return;
+  if(!db){$('dErr').textContent='저장소를 준비하지 못했어요. 새로고침해 주세요.';return}
+  busy=true;
+  try{
+    if(k==='resetall'){
+      for(const p of people.values()){await db.doc('people/'+p.id).update({start:0,added:0,used:0})}
+      const ls=await db.collection('log').get();
+      for(const d of ls.docs){await db.doc('log/'+d.id).delete()}
+      await db.doc('meta/state').set({phase:'prep'});
+      close();
+    }else if(k==='del'){
+      const id=$('dPick').value;
+      if(id){await db.doc('people/'+id).delete();
+        const ls=await db.collection('log').where('pid','==',id).get();
+        for(const d of ls.docs){await db.doc('log/'+d.id).delete()}}
+      close();
+    }else if(k==='save'){
+      const name=$('dNameIn').value.trim(),start=parseInt($('dStart').value)||0;
+      if(!name){$('dErr').textContent='이름을 넣어 주세요.';busy=false;return}
+      if(start<0){$('dErr').textContent='원래 보유 달란트는 0 이상이어야 해요.';busy=false;return}
+      if(mode==='new')await db.doc('people/p'+Date.now().toString(36)).set({name,start,added:0,used:0});
+      else await db.doc('people/'+cur).update({name,start});
+      close();
+    }else{
+      const p=people.get(cur);if(!p){busy=false;return}
+      const amt=parseInt($('dAmt').value);
+      if(!amt||amt<1){$('dErr').textContent='1 이상의 숫자를 넣어 주세요.';$('dAmt').focus();busy=false;return}
+      if(k==='use'&&amt>left(p)){$('dErr').textContent=`잔액(${fmt(left(p))})보다 많이 쓸 수 없어요.`;busy=false;return}
+      const field=k==='use'?'used':phase==='prep'?'start':'added';
+      await db.doc('people/'+p.id).update({[field]:(p[field]||0)+amt});
+      db.collection('log').add({t:Date.now(),pid:p.id,name:p.name,kind:k,field,amount:amt}).catch(()=>{});
+      close();flash(p.id,k);
+    }
+  }catch(err){$('dErr').textContent='저장하지 못했어요: '+(err.message||err.code)}
+  busy=false;
+});
+
+async function undo(l){
+  if(!db||busy)return;const p=people.get(l.pid);busy=true;
+  try{
+    const f=l.field||(l.kind==='add'?'added':'used');
+    if(p)await db.doc('people/'+p.id).update({[f]:Math.max(0,(p[f]||0)-l.amount)});
+    await db.doc('log/'+l.id).delete();
+  }catch(e){setStatus('되돌리지 못했어요: '+(e.message||e.code))}
+  busy=false;
+}
+
+$('q').addEventListener('input',render);
+$('btnNew').onclick=()=>openEdit(null);
+$('btnDel').onclick=openPick;
+$('btnReset').onclick=openResetAll;
+$('btnStart').onclick=async()=>{
+  if(!db||busy)return;busy=true;
+  try{await db.doc('meta/state').set({phase:'market'});computeRanks();render()}
+  catch(e){setStatus('시작하지 못했어요: '+(e.message||e.code))}
+  busy=false;
+};
+$('btnFull').onclick=()=>{const d=document.documentElement;
+  (document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch?.(()=>{})};
+
+/* data */
+const timer=setTimeout(()=>setStatus('불러오지 못했어요. 새로고침해 주세요.'),10000);
+(async()=>{
+  db=makeLocalDB();
+  if(!db.saved){clearTimeout(timer);setStatus('이 창에서는 저장이 안 돼요(사생활 보호 창). 일반 창으로 열어 주세요.')}
+  db.doc('meta/state').onSnapshot(s=>{
+    const np=s.exists&&s.data().phase==='prep'?'prep':'market';
+    if(np!==phase){if(phase==='prep'&&np==='market')computeRanks();phase=np;applyPhase();render()}
+  },()=>{});
+  db.collection('people').onSnapshot(snap=>{
+    if(!snap.metadata.fromCache){clearTimeout(timer);setStatus(db.saved?'이 컴퓨터에 저장됨':'저장 안 됨 · 일반 창으로 열어 주세요')}
+    const changed=[];
+    snap.docChanges().forEach(c=>{if(c.type==='modified'){const o=people.get(c.doc.id),n=c.doc.data();
+      if(o&&(n.added>o.added||n.start>o.start))changed.push([c.doc.id,'add']);else if(o&&n.used>o.used)changed.push([c.doc.id,'use'])}});
+    people=new Map(snap.docs.map(d=>[d.id,{id:d.id,...d.data()}]));
+    if(!ranks||(snap.metadata.fromCache===false&&!ranksFinal)){computeRanks();if(!snap.metadata.fromCache)ranksFinal=true}
+    render();changed.forEach(([id,k])=>flash(id,k));
+    if(cur&&mode==='tx'&&people.has(cur)){const b=$('dNow').querySelector('b');if(b)b.textContent=fmt(left(people.get(cur)))}
+  },e=>{clearTimeout(timer);setStatus('연결이 끊겼어요. 새로고침해 주세요.')});
+  db.collection('log').orderBy('t','desc').limit(8).onSnapshot(snap=>{
+    logs=snap.docs.map(d=>({id:d.id,...d.data()}));renderLog();
+  },()=>{});
+})();
+let ranksFinal=false;
+})();
+</script>
+
+</body></html>
